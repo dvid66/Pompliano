@@ -13,25 +13,17 @@ import { Footer } from "@/components/Footer";
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen w-full overflow-x-hidden flex flex-col items-center">
+    <main className="min-h-screen w-full overflow-x-hidden flex flex-col">
       <Ticker direction="left" />
-      
-      <div className="w-full max-w-[1200px] flex flex-col gap-16 md:gap-32 py-10 md:py-20">
-        <Hero />
-        <Contract />
-        <Stats />
-        <Gallery />
-        <Lore />
-        <Links />
-      </div>
-
+      <Hero />
+      <Contract />
+      <Stats />
+      <Gallery />
+      <Lore />
+      <Links />
       <Ticker direction="right" />
-
-      <div className="w-full max-w-[1200px] flex flex-col gap-16 md:gap-32 py-10 md:py-20">
-        <HowToBuy />
-        <MemeGenerator />
-      </div>
-
+      <HowToBuy />
+      <MemeGenerator />
       <Game />
       <Footer />
     </main>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Download, Shuffle } from "lucide-react";
 
 import img1 from "@assets/file_0000000091b87243802356e114b7fb20_1782774536258.png";
 import img2 from "@assets/file_000000002e087243b9b3ade9eed8d6fd_1782774536474.png";
@@ -9,20 +10,44 @@ import img6 from "@assets/file_00000000ab0471f4b9bd80404a21590f_1782774536972.pn
 import img7 from "@assets/file_000000007b847243b4e3a484de2fd1dc_1782774537068.png";
 
 const IMAGES = [img1, img2, img3, img4, img5, img6, img7];
+const THUMB_LABELS = ["CLUB", "BEACH", "YACHT", "LAMBO", "PARTY", "EVEREST", "HOUSE"];
 
-const FUNNY_TOP = ["WHEN YOU BUY THE DIP", "POV: YOU SOLD TOO EARLY", "BULL MARKET VIBES", "MY WIFE LEFT ME", "THEY TOLD ME TO DIVERSIFY", "PUMP IT"];
-const FUNNY_BOT = ["BUT IT KEEPS DIPPING", "BUT IM STILL POOR", "WE ARE GOING TO THE MOON", "AT LEAST I HAVE POMP", "I BOUGHT MORE SOL", "SEND IT HIGHER"];
+const TOP_CAPTIONS = [
+  "WHEN YOU BUY THE DIP",
+  "POV: YOU SOLD TOO EARLY",
+  "BITCOIN FIXES THIS",
+  "MY FINANCIAL ADVISOR",
+  "THEY SAID DIVERSIFY",
+  "NO BRAKES. NO FEAR.",
+  "PUMPING SINCE 2009",
+];
+const BOT_CAPTIONS = [
+  "BUT IT KEEPS DIPPING",
+  "STILL BUYING MORE",
+  "POMPLIANO AGREES",
+  "IS $POMPLIANO",
+  "I BOUGHT MORE SOL",
+  "ONLY UP FROM HERE",
+  "CONVICTION ONLY",
+];
+
+const TEXT_COLORS: { label: string; fill: string; stroke: string }[] = [
+  { label: "WHITE", fill: "#fff", stroke: "#000" },
+  { label: "YELLOW", fill: "#E8FF00", stroke: "#000" },
+  { label: "PINK", fill: "#ff1493", stroke: "#000" },
+  { label: "BLACK", fill: "#000", stroke: "#fff" },
+];
 
 export function MemeGenerator() {
-  const [topText, setTopText] = useState("WHEN YOU BUY");
-  const [botText, setBotText] = useState("THE POMP BULL");
-  const [selectedImgIdx, setSelectedImgIdx] = useState(0);
-  
+  const [topText, setTopText] = useState("WHEN YOU BUY THE DIP");
+  const [botText, setBotText] = useState("BUT IT KEEPS DIPPING");
+  const [selectedImg, setSelectedImg] = useState(0);
+  const [colorIdx, setColorIdx] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     drawMeme();
-  }, [topText, botText, selectedImgIdx]);
+  }, [topText, botText, selectedImg, colorIdx]);
 
   const drawMeme = () => {
     const canvas = canvasRef.current;
@@ -32,37 +57,38 @@ export function MemeGenerator() {
 
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.src = IMAGES[selectedImgIdx];
+    img.src = IMAGES[selectedImg];
     img.onload = () => {
-      canvas.width = img.width;
-      canvas.height = img.height;
-      
-      ctx.drawImage(img, 0, 0);
+      const size = 900;
+      canvas.width = size;
+      canvas.height = size;
+      ctx.drawImage(img, 0, 0, size, size);
 
+      const color = TEXT_COLORS[colorIdx];
+      const fontSize = Math.floor(size / 7);
+      ctx.font = `900 ${fontSize}px Impact, Anton, sans-serif`;
       ctx.textAlign = "center";
-      ctx.fillStyle = "white";
-      ctx.strokeStyle = "black";
-      ctx.lineWidth = Math.floor(canvas.width / 100);
-      
-      const fontSize = Math.floor(canvas.width / 8);
-      ctx.font = `${fontSize}px Impact, Anton, sans-serif`;
-      ctx.textBaseline = "top";
-      
-      // Top Text
-      ctx.strokeText(topText.toUpperCase(), canvas.width / 2, 20);
-      ctx.fillText(topText.toUpperCase(), canvas.width / 2, 20);
+      ctx.lineWidth = Math.max(8, Math.floor(size / 60));
+      ctx.strokeStyle = color.stroke;
+      ctx.fillStyle = color.fill;
 
-      // Bottom text
+      // Top
+      ctx.textBaseline = "top";
+      ctx.strokeText(topText.toUpperCase(), size / 2, 24);
+      ctx.fillText(topText.toUpperCase(), size / 2, 24);
+
+      // Bottom
       ctx.textBaseline = "bottom";
-      ctx.strokeText(botText.toUpperCase(), canvas.width / 2, canvas.height - 20);
-      ctx.fillText(botText.toUpperCase(), canvas.width / 2, canvas.height - 20);
+      ctx.strokeText(botText.toUpperCase(), size / 2, size - 24);
+      ctx.fillText(botText.toUpperCase(), size / 2, size - 24);
     };
   };
 
   const randomize = () => {
-    setTopText(FUNNY_TOP[Math.floor(Math.random() * FUNNY_TOP.length)]);
-    setBotText(FUNNY_BOT[Math.floor(Math.random() * FUNNY_BOT.length)]);
-    setSelectedImgIdx(Math.floor(Math.random() * IMAGES.length));
+    setTopText(TOP_CAPTIONS[Math.floor(Math.random() * TOP_CAPTIONS.length)]);
+    setBotText(BOT_CAPTIONS[Math.floor(Math.random() * BOT_CAPTIONS.length)]);
+    setSelectedImg(Math.floor(Math.random() * IMAGES.length));
+    setColorIdx(Math.floor(Math.random() * TEXT_COLORS.length));
   };
 
   const download = () => {
@@ -75,73 +101,134 @@ export function MemeGenerator() {
   };
 
   return (
-    <section className="w-full max-w-5xl mx-auto px-8 py-20 flex flex-col gap-10">
-      <div className="flex flex-col gap-2 items-center text-center">
-        <div className="font-sans font-bold tracking-[0.2em] text-sm">MAKE IT YOURS</div>
-        <h2 className="font-heading text-5xl md:text-7xl">MEME GENERATOR</h2>
-        <p className="font-sans text-lg font-medium max-w-2xl">
-          Slap a caption on the bull, pick your moment, and download your own $POMPLIANO meme. Then post it everywhere.
+    <section className="w-full px-6 md:px-16 py-16 flex flex-col gap-10">
+      <div className="text-center flex flex-col gap-3">
+        <div className="font-sans font-bold tracking-[0.25em] text-xs md:text-sm text-black/60 uppercase">
+          MAKE IT YOURS
+        </div>
+        <h2 className="font-heading" style={{ fontSize: "clamp(2.8rem, 8vw, 6rem)" }}>
+          MEME GENERATOR
+        </h2>
+        <p className="font-sans font-medium text-black/70 max-w-2xl mx-auto" style={{ fontSize: "clamp(14px, 1.8vw, 18px)" }}>
+          Add a caption, pick your bull, choose your text color, and download your own $POMPLIANO meme. Post it everywhere and pump the narrative.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+        {/* Controls */}
         <div className="flex flex-col gap-6">
+          {/* Top Text */}
           <div className="flex flex-col gap-2">
-            <label className="font-heading text-2xl">T TOP TEXT</label>
-            <input 
-              type="text" 
+            <label className="font-heading text-xl md:text-2xl tracking-wider">TOP TEXT</label>
+            <input
+              type="text"
               value={topText}
               onChange={(e) => setTopText(e.target.value)}
-              className="border-4 border-black p-4 font-heading text-xl uppercase bg-white focus:outline-none"
-            />
-          </div>
-          
-          <div className="flex flex-col gap-2">
-            <label className="font-heading text-2xl">T BOTTOM TEXT</label>
-            <input 
-              type="text" 
-              value={botText}
-              onChange={(e) => setBotText(e.target.value)}
-              className="border-4 border-black p-4 font-heading text-xl uppercase bg-white focus:outline-none"
+              placeholder="Top caption..."
+              className="w-full border-4 border-black bg-white px-4 py-4 font-heading text-xl uppercase focus:outline-none"
+              style={{ boxShadow: "4px 4px 0 #000" }}
+              data-testid="input-meme-top"
             />
           </div>
 
-          <div className="flex flex-col gap-2 mt-4">
-            <label className="font-heading text-2xl">CHOOSE THE BULL</label>
-            <div className="flex gap-4 overflow-x-auto pb-4 pt-1 snap-x">
-              {IMAGES.map((img, i) => (
-                <img 
+          {/* Bottom Text */}
+          <div className="flex flex-col gap-2">
+            <label className="font-heading text-xl md:text-2xl tracking-wider">BOTTOM TEXT</label>
+            <input
+              type="text"
+              value={botText}
+              onChange={(e) => setBotText(e.target.value)}
+              placeholder="Bottom caption..."
+              className="w-full border-4 border-black bg-white px-4 py-4 font-heading text-xl uppercase focus:outline-none"
+              style={{ boxShadow: "4px 4px 0 #000" }}
+              data-testid="input-meme-bottom"
+            />
+          </div>
+
+          {/* Text Color */}
+          <div className="flex flex-col gap-2">
+            <label className="font-heading text-xl md:text-2xl tracking-wider">TEXT COLOR</label>
+            <div className="flex gap-3 flex-wrap">
+              {TEXT_COLORS.map((c, i) => (
+                <button
                   key={i}
-                  src={img}
-                  onClick={() => setSelectedImgIdx(i)}
-                  alt="Thumbnail"
-                  className={`w-24 h-24 object-cover border-4 cursor-pointer shrink-0 snap-center transition-all ${selectedImgIdx === i ? 'border-[#E8FF00] shadow-comic' : 'border-black hover:border-gray-500'}`}
-                />
+                  onClick={() => setColorIdx(i)}
+                  className="border-4 border-black px-5 py-2 font-heading text-lg transition-all"
+                  style={{
+                    background: c.fill === "#000" ? "#333" : c.fill,
+                    color: c.fill === "#000" ? "#fff" : "#000",
+                    boxShadow: colorIdx === i ? "4px 4px 0 #000" : "none",
+                    transform: colorIdx === i ? "translate(-2px, -2px)" : "none",
+                    outline: colorIdx === i ? "2px solid #000" : "none",
+                  }}
+                  data-testid={`button-color-${i}`}
+                >
+                  {c.label}
+                </button>
               ))}
             </div>
           </div>
 
-          <div className="flex gap-4 mt-4">
-            <button 
+          {/* Choose Bull */}
+          <div className="flex flex-col gap-2">
+            <label className="font-heading text-xl md:text-2xl tracking-wider">CHOOSE THE BULL</label>
+            <div className="grid grid-cols-4 gap-3">
+              {IMAGES.map((img, i) => (
+                <button
+                  key={i}
+                  onClick={() => setSelectedImg(i)}
+                  className="relative border-4 transition-all"
+                  style={{
+                    border: selectedImg === i ? "4px solid #E8FF00" : "4px solid #000",
+                    boxShadow: selectedImg === i ? "4px 4px 0 #000" : "2px 2px 0 #000",
+                    transform: selectedImg === i ? "translate(-2px,-2px)" : "none",
+                  }}
+                  data-testid={`button-bull-${i}`}
+                >
+                  <img src={img} alt={THUMB_LABELS[i]} className="w-full aspect-square object-cover block" />
+                  {selectedImg === i && (
+                    <div className="absolute inset-0 border-4 border-[#E8FF00] pointer-events-none" />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Buttons */}
+          <div className="flex gap-4 mt-2">
+            <button
               onClick={randomize}
-              className="flex-1 bg-[#F7B6C8] border-4 border-black py-4 font-heading text-2xl shadow-comic hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+              className="flex-1 border-4 border-black py-5 font-heading text-2xl flex items-center justify-center gap-3 transition-all hover:translate-x-1 hover:translate-y-1"
+              style={{ background: "#F7B6C8", boxShadow: "6px 6px 0 #000" }}
+              data-testid="button-meme-randomize"
             >
-              RANDOMIZE
+              <Shuffle className="w-6 h-6 stroke-[2.5]" /> RANDOMIZE
             </button>
-            <button 
+            <button
               onClick={download}
-              className="flex-1 bg-[#E8FF00] border-4 border-black py-4 font-heading text-2xl shadow-comic hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+              className="flex-1 border-4 border-black py-5 font-heading text-2xl flex items-center justify-center gap-3 transition-all hover:translate-x-1 hover:translate-y-1"
+              style={{ background: "#E8FF00", boxShadow: "6px 6px 0 #000" }}
+              data-testid="button-meme-download"
             >
-              DOWNLOAD
+              <Download className="w-6 h-6 stroke-[2.5]" /> DOWNLOAD
             </button>
           </div>
         </div>
 
-        <div className="w-full flex justify-center items-center">
-          <canvas 
-            ref={canvasRef} 
-            className="w-full max-w-[500px] h-auto border-4 border-black shadow-comic bg-white object-contain aspect-square"
-          />
+        {/* Canvas Preview */}
+        <div className="flex flex-col gap-3">
+          <label className="font-heading text-xl md:text-2xl tracking-wider">PREVIEW</label>
+          <div className="border-4 border-black" style={{ boxShadow: "8px 8px 0 #000" }}>
+            <canvas
+              ref={canvasRef}
+              className="w-full h-auto block bg-gray-100"
+              style={{ imageRendering: "crisp-edges", display: "block" }}
+              data-testid="canvas-meme-preview"
+            />
+          </div>
+          <p className="font-sans text-xs text-black/50 text-center">
+            Canvas renders the actual downloadable image — what you see is what you get.
+          </p>
         </div>
       </div>
     </section>
