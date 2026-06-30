@@ -1,0 +1,7 @@
+[build]
+  command = "pnpm --filter @workspace/pump-bull run build"
+  publish = "artifacts/pump-bull/dist/public"
+
+[build.environment]
+  BASE_PATH = "/"
+  PORT = "8888"
